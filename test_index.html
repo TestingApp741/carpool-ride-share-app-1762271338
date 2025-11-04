@@ -1,0 +1,109 @@
+<body>
+  <main role="main" class="container py-4">
+    <h1 class="mb-4">Carpool App Smoke Test</h1>
+    <p class="lead">
+      This page provides a quick manual test interface to verify the availability and basic functionality of the Carpool backend API endpoints and frontend integration.
+      Use this page during development to ensure core features respond correctly before running automated tests.
+    </p>
+
+    <section aria-labelledby="api-tests-header" class="mb-5">
+      <h2 id="api-tests-header" class="h4 mb-3">API Endpoint Tests</h2>
+      <div class="list-group">
+        <button type="button" class="list-group-item list-group-item-action" id="test-health-btn">
+          Test Health Endpoint
+        </button>
+        <button type="button" class="list-group-item list-group-item-action" id="test-users-btn">
+          Test User Registration Endpoint
+        </button>
+        <button type="button" class="list-group-item list-group-item-action" id="test-rides-btn">
+          Test Ride Matching Endpoint
+        </button>
+        <button type="button" class="list-group-item list-group-item-action" id="test-profile-btn">
+          Test Profile Retrieval Endpoint
+        </button>
+      </div>
+      <div id="api-test-results" class="mt-3" aria-live="polite" aria-atomic="true"></div>
+    </section>
+
+    <section aria-labelledby="frontend-tests-header" class="mb-5">
+      <h2 id="frontend-tests-header" class="h4 mb-3">Frontend Integration Tests</h2>
+      <button type="button" class="btn btn-primary" id="test-ui-btn">
+        Run Frontend UI Smoke Test
+      </button>
+      <div id="ui-test-results" class="mt-3" aria-live="polite" aria-atomic="true"></div>
+    </section>
+
+    <section aria-labelledby="instructions-header" class="mb-4">
+      <h2 id="instructions-header" class="h5">Instructions</h2>
+      <ul>
+        <li>Click the buttons above to trigger tests against the backend API endpoints.</li>
+        <li>Observe the results displayed below each test section for success or error messages.</li>
+        <li>Use this page to quickly verify that the backend and frontend components are responsive and functioning as expected.</li>
+        <li>Report any failures or unexpected results to the development team for investigation.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="notes-header" class="mb-4 text-muted small">
+      <h2 id="notes-header" class="h6">Notes</h2>
+      <p>
+        This smoke test page is intended for development and testing environments only. It should not be exposed in production to avoid security risks.
+      </p>
+      <p>
+        Keep this page updated alongside backend API changes to prevent false positives or negatives during manual testing.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    async function runApiTest(endpoint, description) {
+      const resultsContainer = document.getElementById('api-test-results');
+      resultsContainer.textContent = `Running test: ${description}...`;
+      try {
+        const response = await fetch(endpoint);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} - ${response.statusText}`);
+        }
+        const data = await response.json();
+        resultsContainer.textContent = `Success: ${description} responded with: ${JSON.stringify(data)}`;
+      } catch (error) {
+        resultsContainer.textContent = `Error: ${description} failed with error: ${error.message}`;
+      }
+    }
+
+    async function runFrontendTest() {
+      const uiResults = document.getElementById('ui-test-results');
+      uiResults.textContent = 'Running frontend UI smoke test...';
+
+      try {
+        // Example UI smoke test: check if main heading is present and visible
+        const heading = document.querySelector('main h1');
+        if (!heading || heading.offsetParent === null) {
+          throw new Error('Main heading not found or not visible');
+        }
+        uiResults.textContent = 'Frontend UI smoke test passed: Main heading is visible.';
+      } catch (error) {
+        uiResults.textContent = `Frontend UI smoke test failed: ${error.message}`;
+      }
+    }
+
+    document.getElementById('test-health-btn').addEventListener('click', () => {
+      runApiTest('/api/health', 'Health Endpoint');
+    });
+
+    document.getElementById('test-users-btn').addEventListener('click', () => {
+      runApiTest('/api/users/test', 'User Registration Endpoint');
+    });
+
+    document.getElementById('test-rides-btn').addEventListener('click', () => {
+      runApiTest('/api/rides/match/test', 'Ride Matching Endpoint');
+    });
+
+    document.getElementById('test-profile-btn').addEventListener('click', () => {
+      runApiTest('/api/profile/test', 'Profile Retrieval Endpoint');
+    });
+
+    document.getElementById('test-ui-btn').addEventListener('click', () => {
+      runFrontendTest();
+    });
+  </script>
+</body>
